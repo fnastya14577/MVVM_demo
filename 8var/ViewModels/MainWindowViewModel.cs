@@ -1,6 +1,6 @@
 ﻿using System;
-using System.ComponentModel;
-using System.Runtime.CompilerServices;
+using System.Windows; 
+using _08var.Commands;
 using _08var.Models;
 
 namespace _08var.ViewModels
@@ -13,29 +13,28 @@ namespace _08var.ViewModels
         private string _monthsResult = string.Empty;
         private string _yearsResult = string.Empty;
 
+        public RelayCommand CalculateCommand { get; }
+        public RelayCommand ResetCommand { get; }
+        public RelayCommand CopyCommand { get; }
+
         public MainWindowViewModel()
         {
-            Calculate(); 
+            CalculateCommand = new RelayCommand(Calculate);
+            ResetCommand = new RelayCommand(Reset);
+            CopyCommand = new RelayCommand(Copy, () => !string.IsNullOrEmpty(MonthsResult));
+
         }
 
         public string CostText
         {
             get => _costText;
-            set
-            {
-                if (SetProperty(ref _costText, value))
-                    Calculate();
-            }
+            set => SetProperty(ref _costText, value);
         }
 
         public string SaveText
         {
             get => _saveText;
-            set
-            {
-                if (SetProperty(ref _saveText, value))
-                    Calculate();
-            }
+            set => SetProperty(ref _saveText, value);
         }
 
         public string ErrorMessage
@@ -47,7 +46,11 @@ namespace _08var.ViewModels
         public string MonthsResult
         {
             get => _monthsResult;
-            private set => SetProperty(ref _monthsResult, value);
+            private set
+            {
+                SetProperty(ref _monthsResult, value);
+                CopyCommand?.RaiseCanExecuteChanged();
+            }
         }
 
         public string YearsResult
@@ -59,34 +62,47 @@ namespace _08var.ViewModels
         private void Calculate()
         {
             ErrorMessage = string.Empty;
+            MonthsResult = "";
+            YearsResult = "";
 
             if (!decimal.TryParse(CostText, out var cost) || cost <= 0)
             {
                 ErrorMessage = "Стоимость > 0";
-                MonthsResult = "";
-                YearsResult = "";
                 return;
             }
 
             if (!decimal.TryParse(SaveText, out var save) || save <= 0)
             {
                 ErrorMessage = "Экономия > 0";
-                MonthsResult = "";
-                YearsResult = "";
                 return;
             }
+
             try
             {
                 double months = PaybackCalculator.CalculateMonths(cost, save);
-
                 MonthsResult = $"Окупится за: {months:N0} мес.";
-                YearsResult = $"Это ≈ {months / PaybackCalculator.MonthsInYear:N1} лет"; 
+                YearsResult = $"Это ≈ {months / PaybackCalculator.MonthsInYear:N1} лет";
             }
             catch (Exception ex)
             {
                 ErrorMessage = ex.Message;
-                MonthsResult = "";
-                YearsResult = "";
+            }
+        }
+
+        private void Reset()
+        {
+            CostText = "60000";
+            SaveText = "2500";
+            ErrorMessage = string.Empty;
+            MonthsResult = string.Empty;
+            YearsResult = string.Empty;
+        }
+
+        private void Copy()
+        {
+            if (!string.IsNullOrEmpty(MonthsResult))
+            {
+                Clipboard.SetText(MonthsResult);
             }
         }
     }

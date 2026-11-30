@@ -2,7 +2,7 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="clr-namespace:_08var.ViewModels"
-        Title="MainWindow" Height="380" Width="400">
+        Title="MainWindow" Height="450" Width="400">
 
     <Window.DataContext>
         <vm:MainWindowViewModel />
@@ -10,13 +10,19 @@
 
     <StackPanel Margin="20">
         <TextBlock Text="Стоимость покупки (₽): " />
-        <TextBox Text="{Binding CostText, UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,12" />
+        <TextBox Text="{Binding CostText}" Margin="0,4,0,12" />
 
         <TextBlock Text="Экономия в месяц (₽): " />
-        <TextBox Text="{Binding SaveText, UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,12" />
+        <TextBox Text="{Binding SaveText}" Margin="0,4,0,12" />
 
-        <TextBlock FontWeight="SemiBold" FontSize="16" Text="{Binding MonthsResult}" />
+        <TextBlock FontWeight="SemiBold" FontSize="16" Text="{Binding MonthsResult}" Margin="0,10,0,0"/>
         <TextBlock Text="{Binding YearsResult}" />
         <TextBlock Foreground="Red" HorizontalAlignment="Center" Margin="5" Text="{Binding ErrorMessage}" />
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,20,0,0">
+            <Button Command="{Binding CalculateCommand}" Content="Рассчитать" Width="100" Margin="3"/>
+            <Button Command="{Binding ResetCommand}" Content="Сбросить" Width="100" Margin="3"/>
+            <Button Command="{Binding CopyCommand}" Content="Копировать" Width="100" Margin="3"/>
+        </StackPanel>
     </StackPanel>
 </Window>
